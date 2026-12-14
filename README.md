@@ -1,10 +1,10 @@
 # Window Drag
 
-<img align="right" src="docs/menu.png" width="326" alt="Window Drag menu with Pause Dragging, Start at Login and Quit">
+<img align="right" src="docs/menu.png" width="390" alt="Window Drag menu with Move Confirmations to Working Display and Start at Login enabled">
 
 If the pointer moves but a Mac window stays put, **Window Drag** helps you move it with the same click and drag. Grab an empty part of the title bar and drag as usual. No extra key or shortcut is needed.
 
-The menu bar app works across apps and displays. It gives macOS the first chance to move the window and steps in only if the window stays still.
+The menu bar app works across apps and displays. It gives macOS the first chance to move the window and steps in only if the window stays still. On Macs with multiple displays, it can also [bring confirmation dialogs to the screen you’re using](#move-confirmations-to-your-working-display).
 
 **[Build and install from source with one command](#build-from-source) (recommended)**<br>
 [Prebuilt ZIP (alternative)](#prebuilt-zip) · [Release notes](https://github.com/spirosrap/window-drag/releases/latest) · [Reported macOS issue FB25207761](#reported-macos-issue)
@@ -39,12 +39,24 @@ Both installation methods need [Accessibility access](https://support.apple.com/
 2. Choose **Open Privacy Settings…** and enable **Window Drag** under **Privacy & Security → Accessibility**. If it’s missing, click **+** and select the app in `~/Applications` for a source install or **Applications** for a ZIP install.
 3. When the menu shows **Active**, drag a blank area near the top of a window. **Start at Login** is optional.
 
+## Move confirmations to your working display
+
+If Finder stops responding to ⌘W, it may be waiting for you to answer a confirmation on another screen. For example, an **Empty Trash** alert can appear on a remote display while the Finder window you’re using stays on your Mac.
+
+In **Window Drag 1.3.0** or later, click the four-arrow menu bar icon and turn on **Move Confirmations to Working Display**. This option is **off by default**. Window Drag remembers your choice.
+
+- New, movable confirmations appear in the center of the local display under your pointer if they opened on a different screen.
+- If your pointer is on a remote display, Window Drag tries the local display containing the app’s main window, then the first local display. It treats a screen as remote when its name contains `Remote Display`. Other names may be treated as local.
+- Window Drag moves only standalone confirmation dialogs that the app lets Accessibility reposition. It leaves attached sheets and regular windows in place. It never reads the message, presses a button or answers for you.
+
+**Pause Dragging** leaves this feature running. To stop moving confirmations, uncheck **Move Confirmations to Working Display**. Quitting Window Drag stops both features.
+
 ## Prebuilt ZIP
 
-If you prefer a download, the prebuilt ZIP contains a universal app for Apple silicon and Intel. Version 1.2.1 is signed with a local certificate and has no Apple notarization.
+If you prefer a download, the prebuilt ZIP contains a universal app for Apple silicon and Intel. Version 1.3.0 is signed with a local certificate and has no Apple notarization.
 
 1. Download [**Window-Drag-macOS.zip**](https://github.com/spirosrap/window-drag/releases/latest/download/Window-Drag-macOS.zip) and its [SHA-256 checksum](https://github.com/spirosrap/window-drag/releases/latest/download/Window-Drag-macOS.zip.sha256). See [Verify the ZIP](#verify-the-zip) below.
-2. Double-click the ZIP, move **Window Drag.app** to **Applications**, then open it.
+2. If you’re updating, quit Window Drag first. Double-click the ZIP, move **Window Drag.app** to **Applications**, then open it.
 3. If macOS blocks the launch, see [First launch](#first-launch). Once the app opens, [enable Accessibility](#enable-accessibility).
 
 ### Verify the ZIP
@@ -85,9 +97,9 @@ Window Drag works around this behavior by moving the window through Accessibilit
 
 Window Drag listens for left-button presses, drags and releases. It uses the macOS Accessibility API to check the role of the item under the pointer and the window’s position. Once the pointer moves four points, the helper gives macOS a brief chance to move or resize the window. If the frame stays unchanged, it moves the window to follow the pointer.
 
-- **Privacy.** The event listener is passive. The app leaves mouse events intact, does not listen for keystrokes, and has no click history, telemetry or network requests. The implementation is in [WindowDrag.swift](WindowDrag.swift).
-- **Controls.** Buttons, tabs, text fields, resize edges and clicks with modifier keys are excluded. Use **Pause Dragging** to temporarily disable the helper.
-- **Limits.** The helper targets standard movable windows. It skips full-screen windows and modal dialogs. Some apps expose their entire header as a control, leaving no usable drag area. Edge snapping can also differ when the helper moves a window.
+- **Privacy.** The event listener is passive. The app leaves mouse events intact, does not listen for keystrokes, and has no click history, telemetry or network requests. See [WindowDrag.swift](WindowDrag.swift) for mouse handling and [DialogRouter.swift](DialogRouter.swift) for the optional window notifications used to move confirmations.
+- **Controls.** Buttons, tabs, text fields, resize edges and clicks with modifier keys are excluded. Use **Pause Dragging** to temporarily turn off the drag workaround.
+- **Dragging limits.** The drag workaround targets standard movable windows. It skips full-screen windows and modal dialogs. Some apps expose their entire header as a control, leaving no usable drag area. Edge snapping can also differ when the helper moves a window.
 
 ## Troubleshooting
 
@@ -97,7 +109,7 @@ To [report a problem](https://github.com/spirosrap/window-drag/issues/new), incl
 
 ## Development and release builds
 
-Run `./test.sh` for the window and gesture tests. Run `./Tests/install.sh` to check installation, updates and file conflicts in a temporary home folder.
+Run `./test.sh` for the window, gesture and dialog placement tests. Run `./Tests/install.sh` to check installation, updates and file conflicts in a temporary home folder.
 
 For a universal release build, set `APP_IDENTITY` to the name or fingerprint of a signing identity from `security find-identity -v -p codesigning`. Run `./package.sh` to test, sign and verify both architectures and generate the ZIP and its SHA-256 file in `.build/`. This step is only for packaging a release.
 

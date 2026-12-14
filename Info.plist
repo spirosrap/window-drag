@@ -6,12 +6,12 @@
   <key>CFBundleExecutable</key><string>WindowDrag</string>
   <key>CFBundleName</key><string>Window Drag</string>
   <key>CFBundleDisplayName</key><string>Window Drag</string>
-  <key>CFBundleVersion</key><string>4</string>
-  <key>CFBundleShortVersionString</key><string>1.2.1</string>
+  <key>CFBundleVersion</key><string>5</string>
+  <key>CFBundleShortVersionString</key><string>1.3.0</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSAccessibilityUsageDescription</key><string>Move standard app windows when you drag empty space in their title bars and macOS does not move them.</string>
+  <key>NSAccessibilityUsageDescription</key><string>Move windows when a title bar drag fails and optionally bring confirmation dialogs to your working display.</string>
 </dict>
 </plist>

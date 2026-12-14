@@ -47,7 +47,7 @@ install_window_drag() {
   # Build only the source files in a fresh directory, even for a local checkout.
   mkdir "$workspace/build"
   cd "$workspace/build"
-  cp "$source_dir"/{Info.plist,WindowDrag.swift,main.swift,build.sh,test.sh} .
+  cp "$source_dir"/{Info.plist,WindowDrag.swift,DialogRouter.swift,main.swift,build.sh,test.sh} .
   mkdir Tests
   cp "$source_dir/Tests/main.swift" Tests/
   print "Testing and compiling Window Drag…"

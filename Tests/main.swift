@@ -49,3 +49,41 @@ let up = CGEvent(
 h.receive(.leftMouseUp, up)
 precondition(h.drag == nil)
 print("Passed target, title bar, resize edge, button, text, divider, click and release checks.")
+
+// Dialogs use AX coordinates, including screens above and to the left of the main display.
+let primary = DialogScreen(
+  bounds: CGRect(x: 0, y: 0, width: 2560, height: 1440),
+  visible: CGRect(x: 0, y: 30, width: 2560, height: 1345), remote: false)
+let leftFrame = CGRect(x: -2560, y: 0, width: 2560, height: 1440)
+let leftDisplay = DialogScreen(bounds: leftFrame, visible: leftFrame, remote: false)
+let topFrame = CGRect(x: 0, y: -1080, width: 1920, height: 1080)
+let topDisplay = DialogScreen(bounds: topFrame, visible: topFrame, remote: false)
+let remoteFrame = CGRect(x: 5120, y: 0, width: 2560, height: 1440)
+let remote = DialogScreen(bounds: remoteFrame, visible: remoteFrame, remote: true)
+let layout = [primary, leftDisplay, topDisplay, remote]
+let alert = CGRect(x: 6270, y: 324, width: 260, height: 234)
+let localAlert = CGRect(x: 1200, y: 200, width: 260, height: 234)
+let remotePoint = CGPoint(x: 6100, y: 400)
+let leftPoint = CGPoint(x: -1000, y: 1000)
+
+func destination(
+  _ mouse: CGPoint, _ window: CGRect = alert, main: CGRect? = nil, new: Bool = true,
+  screens: [DialogScreen] = layout
+) -> CGPoint? {
+  confirmationOrigin(
+    window: window, screens: screens, pointer: mouse, mainWindow: main, newlyCreated: new)
+}
+
+precondition(destination(.zero) == CGPoint(x: 1150, y: 586))
+precondition(destination(leftPoint, main: localAlert) == CGPoint(x: -1410, y: 603))
+precondition(destination(CGPoint(x: 60, y: -200)) == CGPoint(x: 830, y: -657))
+precondition(destination(remotePoint, main: leftFrame) == destination(leftPoint))
+precondition(destination(remotePoint, main: remoteFrame) == destination(.zero))
+precondition(destination(leftPoint, new: false) == destination(leftPoint))
+precondition(destination(.zero, localAlert) == nil)
+precondition(destination(leftPoint, localAlert, new: false) == nil)
+precondition(destination(leftPoint, localAlert) == destination(leftPoint))
+precondition(destination(.zero, screens: [primary]) == nil)
+precondition(destination(.zero, screens: [remote, remote]) == nil)
+precondition(destination(.zero, .zero) == nil)
+print("Passed local, remote, multi-display and existing dialog placement checks.")

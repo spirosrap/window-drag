@@ -159,6 +159,12 @@ final class Helper: NSObject, NSApplicationDelegate, NSMenuDelegate {
   var loginError: String?
   var loginItem: NSMenuItem?
   var permissionTimer: Timer?
+  let dialogs = DialogRouter()
+  private let dialogKey = "MoveConfirmations"
+
+  private var moveConfirmations: Bool {
+    UserDefaults.standard.bool(forKey: dialogKey)
+  }
 
   func applicationDidFinishLaunching(_ notification: Notification) {
     status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -194,6 +200,7 @@ final class Helper: NSObject, NSApplicationDelegate, NSMenuDelegate {
     guard tap == nil else { return }
     defer { if tap != nil || status.menu == nil { refresh() } }
     guard AXIsProcessTrusted() else { return }
+    dialogs.setEnabled(moveConfirmations)
     let mask = [CGEventType.leftMouseDown, .leftMouseDragged, .leftMouseUp].reduce(CGEventMask(0)) {
       $0 | (1 << $1.rawValue)
     }
@@ -274,7 +281,7 @@ final class Helper: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
   func refresh() {
     let menu = NSMenu()
-    let label = tap == nil ? "Needs permission" : (paused ? "Paused" : "Active")
+    let label = tap == nil ? "Needs permission" : (paused ? "Dragging paused" : "Active")
     status.button?.toolTip = "Window Drag · " + label + " · Start at Login " + loginStatus()
     menu.addItem(withTitle: "Window Drag · " + label, action: nil, keyEquivalent: "")
     menu.addItem(withTitle: "All apps · Standard windows", action: nil, keyEquivalent: "")
@@ -288,6 +295,15 @@ final class Helper: NSObject, NSApplicationDelegate, NSMenuDelegate {
         withTitle: paused ? "Resume Dragging" : "Pause Dragging", action: #selector(toggle),
         keyEquivalent: ""
       ).target = self
+    }
+    if AXIsProcessTrusted() {
+      let confirmations = menu.addItem(
+        withTitle: "Move Confirmations to Working Display",
+        action: #selector(toggleConfirmations), keyEquivalent: "")
+      confirmations.target = self
+      confirmations.state = moveConfirmations ? .on : .off
+      confirmations.toolTip =
+        "Move new confirmation dialogs to the local display under the pointer."
     }
     menu.delegate = self
     loginItem = menu.addItem(
@@ -308,6 +324,13 @@ final class Helper: NSObject, NSApplicationDelegate, NSMenuDelegate {
     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?" + page) {
       NSWorkspace.shared.open(url)
     }
+  }
+
+  @objc func toggleConfirmations() {
+    let enabled = !moveConfirmations
+    UserDefaults.standard.set(enabled, forKey: dialogKey)
+    dialogs.setEnabled(enabled)
+    refresh()
   }
 
   @objc func toggle() {

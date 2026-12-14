@@ -14,7 +14,7 @@ cp Info.plist "$app/Contents/Info.plist"
 compile_slice() {
   xcrun swiftc -swift-version 5 -O -target "${1}-apple-macos$minimum" \
     -module-cache-path "${TMPDIR:-/tmp}/window-drag-modules" \
-    WindowDrag.swift main.swift -o "$2"
+    WindowDrag.swift DialogRouter.swift main.swift -o "$2"
 }
 
 if [[ "$identity" == "-" ]]; then
