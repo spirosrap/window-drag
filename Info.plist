@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>com.spiros.ChatWindowDrag</string>
+  <key>CFBundleExecutable</key><string>WindowDrag</string>
+  <key>CFBundleName</key><string>Window Drag</string>
+  <key>CFBundleDisplayName</key><string>Window Drag</string>
+  <key>CFBundleVersion</key><string>4</string>
+  <key>CFBundleShortVersionString</key><string>1.2.1</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSAccessibilityUsageDescription</key><string>Move standard app windows when you drag empty space in their title bars and macOS does not move them.</string>
+</dict>
+</plist>
