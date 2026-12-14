@@ -175,10 +175,12 @@ final class Helper: NSObject, NSApplicationDelegate, NSMenuDelegate {
     if CommandLine.arguments.contains("--enable-login") {
       let status = SMAppService.mainApp.status
       if status == .notRegistered || status == .notFound { setLogin(true) }
-      if !AXIsProcessTrusted() {
-        let prompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-        _ = AXIsProcessTrustedWithOptions([prompt: true] as CFDictionary)
-      }
+    }
+    if (CommandLine.arguments.contains("--request-accessibility")
+      || CommandLine.arguments.contains("--enable-login")) && !AXIsProcessTrusted()
+    {
+      let prompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
+      _ = AXIsProcessTrustedWithOptions([prompt: true] as CFDictionary)
     }
     start()
     if tap == nil {

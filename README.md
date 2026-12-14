@@ -6,10 +6,10 @@ If the pointer moves but a Mac window stays put, **Window Drag** helps you move 
 
 The menu bar app works across apps and displays. It gives macOS the first chance to move the window and steps in only if the window stays still.
 
-**[Build from source](#build-from-source) (recommended)**<br>
+**[Build and install from source with one command](#build-from-source) (recommended)**<br>
 [Prebuilt ZIP (alternative)](#prebuilt-zip) · [Release notes](https://github.com/spirosrap/window-drag/releases/latest) · [Reported macOS issue FB25207761](#reported-macos-issue)
 
-Universal build for Apple silicon and Intel. Targets macOS 13 or later. Tested on Apple silicon with macOS 27.2.1.
+For Apple silicon and Intel Macs running macOS 13 or later. Tested on Apple silicon with macOS 27.2.1.
 
 <br clear="right">
 
@@ -17,49 +17,31 @@ Universal build for Apple silicon and Intel. Targets macOS 13 or later. Tested o
 
 ### Build from source
 
-We recommend compiling Window Drag on your Mac so you can review the code and sign the app yourself before granting it Accessibility access.
-
-You’ll need Xcode or the Command Line Tools and a local code signing identity. You can use a free Personal Team in Xcode for a local build.
-
-**1. Get the source and run the tests**
+**Recommended.** Paste this single command into Terminal on a Mac running macOS 13 or later. You don’t need an Apple Developer account, signing certificate or full Xcode installation.
 
 ```sh
-git clone https://github.com/spirosrap/window-drag.git
-cd window-drag
-./test.sh
+curl -fsSL https://raw.githubusercontent.com/spirosrap/window-drag/main/install.sh | /bin/zsh -f
 ```
 
-**2. Find a signing identity**
+The command runs the [installer](install.sh) from this repository. It downloads the current source from `main`, runs the tests, compiles for your Mac, installs **Window Drag.app** in `~/Applications` and opens it. You can [inspect the installation step](Scripts/Install.swift) before running it.
 
-```sh
-security find-identity -v -p codesigning
-```
+- **First build** — If Apple’s [Command Line Tools](https://developer.apple.com/documentation/xcode/installing-the-command-line-tools/) are missing, approve the macOS installer and leave Terminal open. The script waits up to 30 minutes for the tools.
+- **First launch** — Approve [Accessibility access](#enable-accessibility) so Window Drag can move windows. Start at Login is optional.
+- **Updates** — Run the same command again. It replaces the copy in `~/Applications` after a successful build. Local builds use ad-hoc signing without creating a Keychain certificate. macOS may ask you to approve Accessibility again after a rebuild.
 
-If the list is empty, open **Xcode → Settings → Accounts**, select your Apple Account and team, then choose **Manage Certificates → + → Apple Development**. [Apple’s signing guide](https://developer.apple.com/documentation/xcode/sharing-your-teams-signing-certificates) explains how to create an identity. Run the command again to see it.
-
-**3. Build and install**
-
-Replace `your signing identity` with the name or fingerprint from the list. Keep the quotes around the name.
-
-```sh
-export APP_IDENTITY="your signing identity"
-./build.sh
-open -R ".build/Window Drag.app"
-```
-
-The last command reveals the built app in Finder. Drag **Window Drag.app** to **Applications**, open it, then follow the [Accessibility setup](#enable-accessibility) below.
+If you prefer to inspect a local checkout first, clone the repository and run `./install.sh` from its root. To compile without installing, run `./build.sh` with `APP_IDENTITY` unset.
 
 ### Enable Accessibility
 
 Both installation methods need [Accessibility access](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac) so Window Drag can reposition windows in other apps. Only grant this permission to software you trust.
 
 1. Look for the **four-arrow icon** in the menu bar. Window Drag has no main window.
-2. Choose **Open Privacy Settings…** and enable **Window Drag** under **Privacy & Security → Accessibility**. If it’s missing, click **+** and select the app in **Applications**.
+2. Choose **Open Privacy Settings…** and enable **Window Drag** under **Privacy & Security → Accessibility**. If it’s missing, click **+** and select the app in `~/Applications` for a source install or **Applications** for a ZIP install.
 3. When the menu shows **Active**, drag a blank area near the top of a window. **Start at Login** is optional.
 
 ## Prebuilt ZIP
 
-As an alternative to compiling, you can install the prebuilt app without Xcode or a signing identity. Version 1.2.1 is signed with a local certificate and has no Apple notarization.
+If you prefer a download, the prebuilt ZIP contains a universal app for Apple silicon and Intel. Version 1.2.1 is signed with a local certificate and has no Apple notarization.
 
 1. Download [**Window-Drag-macOS.zip**](https://github.com/spirosrap/window-drag/releases/latest/download/Window-Drag-macOS.zip) and its [SHA-256 checksum](https://github.com/spirosrap/window-drag/releases/latest/download/Window-Drag-macOS.zip.sha256). See [Verify the ZIP](#verify-the-zip) below.
 2. Double-click the ZIP, move **Window Drag.app** to **Applications**, then open it.
@@ -113,9 +95,11 @@ If one window still won't move, try a blank spot away from the corners, tabs and
 
 To [report a problem](https://github.com/spirosrap/window-drag/issues/new), include your macOS version, the affected app and where you started dragging. Please omit private window contents.
 
-## Package a build
+## Development and release builds
 
-With `APP_IDENTITY` set, run `./package.sh` to test, build, verify both architectures and generate the ZIP and its SHA-256 file in `.build/`.
+Run `./test.sh` for the window and gesture tests. Run `./Tests/install.sh` to check installation, updates and file conflicts in a temporary home folder.
+
+For a universal release build, set `APP_IDENTITY` to the name or fingerprint of a signing identity from `security find-identity -v -p codesigning`. Run `./package.sh` to test, sign and verify both architectures and generate the ZIP and its SHA-256 file in `.build/`. This step is only for packaging a release.
 
 ## Uninstall
 
