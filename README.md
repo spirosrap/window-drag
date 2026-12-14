@@ -13,23 +13,51 @@ Universal build for Apple silicon and Intel. Targets macOS 13 or later. Tested o
 
 <br clear="right">
 
-## Install
+## Reported macOS issue
 
-1. Unzip **Window-Drag-macOS.zip** and move **Window Drag.app** to **Applications**.
-2. Open the app. Look for the four-arrow icon in the menu bar.
-3. Choose **Open Privacy Settings…** from that menu. Under **Privacy & Security → Accessibility**, enable **Window Drag**. If it isn't listed, use **+** to add it from Applications. See [Apple’s Accessibility guide](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac).
-4. Wait for the menu to show **Active**, then drag a window by a blank area at the top. Select **Start at Login** if you want the helper to run whenever you sign in.
+The author of [Warp issue #16508](https://github.com/warpdotdev/warp/issues/16508) reported intermittent title-bar dragging failures on macOS 27.2 beta 4 and [filed Apple Feedback **FB25207761**](https://github.com/warpdotdev/warp/issues/16508#issuecomment-6206128720).
 
-> [!IMPORTANT]
-> The downloadable app is signed with a local certificate and has no Apple notarization. macOS may block the first launch. Review [Apple’s guidance on opening downloaded apps](https://support.apple.com/en-us/102445) before deciding whether to proceed. Only grant Accessibility to software you trust.
+On macOS 27.2.1, we reproduced the problem in ChatGPT and Grok Bot while Safari still moved normally. A [separate report on macOS 27.2.1](https://github.com/anthropics/claude-code/issues/102613#issuecomment-6897892002) shows the same WindowServer message we saw during failed drags.
 
-To verify the download, save the ZIP and its checksum in the same folder. In Terminal, run this command from that folder.
+```text
+no client initiated window drag trait gesture to activate for mouse
+```
+
+Window Drag works around this behavior by moving the window through Accessibility when the normal drag fails.
+
+## Install and open Window Drag
+
+You can use the prebuilt ZIP without Xcode or an Apple Developer account.
+
+1. Download [**Window-Drag-macOS.zip**](https://github.com/spirosrap/window-drag/releases/latest/download/Window-Drag-macOS.zip). For an integrity check, see [Verify the ZIP](#verify-the-zip).
+2. Double-click the ZIP, move **Window Drag.app** to **Applications**, then open it.
+3. If your Mac asks whether you want to open an app downloaded from the internet, choose **Open** if you trust the download. If macOS blocks the launch, see [First launch](#first-launch) below.
+4. Look for the **four-arrow icon** in the menu bar. Window Drag has no main window. Choose **Open Privacy Settings…** and enable **Window Drag** under **Privacy & Security → Accessibility**. If it’s missing, click **+** and select the app in **Applications**.
+5. When the menu shows **Active**, drag a blank area near the top of a window. **Start at Login** is optional.
+
+[Accessibility access](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac) lets Window Drag reposition windows in other apps. This is a separate permission from opening the app. Only grant it to software you trust.
+
+### First launch
+
+Version 1.2.1 uses a local signing certificate and has no Apple notarization. The source is public, but macOS checks the downloaded app itself. If macOS says it cannot verify the developer or check the app for malicious software, it may block the first launch.
+
+If you trust the source and have verified the download, you can use [Apple’s exception for this app](https://support.apple.com/en-us/102445).
+
+1. Dismiss the verification alert and open **System Settings → Privacy & Security**.
+2. Scroll to **Security**, find the message for **Window Drag** and click **Open Anyway**. Confirm when prompted. [The button appears for about an hour](https://support.apple.com/en-gb/guide/mac-help/mh40617/mac) after an attempted launch.
+3. Return to the four-arrow menu to set up Accessibility. On a managed Mac, your administrator may restrict the **Open Anyway** option.
+
+**Stop if macOS says the app is damaged, will damage your computer, or contains malware.** Those warnings are different from an unverified developer alert.
+
+### Verify the ZIP
+
+Save the [checksum file](https://github.com/spirosrap/window-drag/releases/latest/download/Window-Drag-macOS.zip.sha256) beside the ZIP. In Terminal, run this command from that folder.
 
 ```sh
 shasum -a 256 -c Window-Drag-macOS.zip.sha256
 ```
 
-The expected result is `Window-Drag-macOS.zip: OK`. If it fails, discard the download.
+The expected result is `Window-Drag-macOS.zip: OK`. If it fails, discard the download. A match checks that your file agrees with the published checksum. It does not establish that the software is safe.
 
 ## How it works
 
@@ -47,7 +75,7 @@ To [report a problem](https://github.com/spirosrap/window-drag/issues/new), incl
 
 ## Build from source
 
-You need a Mac with Xcode or the Command Line Tools and a local code signing identity. The signing certificate stays in your keychain. The tests run without a signing identity.
+You need a Mac with Xcode or the Command Line Tools and a local code signing identity. Your private signing key stays in your keychain. The tests run without a signing identity.
 
 ```sh
 git clone https://github.com/spirosrap/window-drag.git
